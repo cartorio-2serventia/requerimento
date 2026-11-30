@@ -533,7 +533,7 @@ function ESCOLHA(){ const g={}; ATIVOS.forEach(m=>(g[m.grupo]=g[m.grupo]||[]).pu
   +Object.entries(g).map(([n,L])=>`<div class="grupo">${ESC(n.toUpperCase())}</div><div class="atos">`+L.map(m=>`<button class="ato" onclick="abrir('${m.id}')"><span>${ESC(m.nome)}</span>${m.status!=='validado'?`<small>${m.status==='teste'?'EM TESTE':'EM VALIDAÇÃO'}</small>`:''}</button>`).join('')+'</div>').join('');}
 function ABERTURA(){ return `<div class="bt"><div class="n">✓</div><div><div class="l">ANTES DE COMEÇAR</div><h2>${ESC(M.nome)}</h2></div></div>
  <p>Responda só os pontos principais. É rápido e pelo celular.</p>
- <div class="aviso"><b>No final</b>, você confere o requerimento em PDF e <b>assina pelo WhatsApp</b>: basta mandar o PDF e a palavra <b>confirmo</b> para o WhatsApp oficial do cartório, <b>${ZAP}</b>. A conversa fica como comprovação.</div>
+ <div class="aviso"><b>No final</b>, você confere o requerimento em PDF e <b>envia pelo WhatsApp</b> oficial do cartório, <b>${ZAP}</b>. O próprio envio vale como a sua assinatura, e a conversa fica como comprovação.</div>
  <div class="aviso"><b>Documentos:</b> mande a foto direto no WhatsApp. Não precisa anexar nada aqui.</div>
  <div class="aviso info"><b>Seus dados ficam só neste aparelho.</b> Esta página não envia nada para a internet. Só o cartório recebe, quando você mandar pelo WhatsApp.</div>
  <p class="miudo">Este requerimento faz o pedido. Ele <b>não é contrato</b> e <b>não substitui</b> a assinatura do ato, que é feita no cartório ou por videoconferência.</p>
@@ -548,15 +548,18 @@ const textoResumo=()=>linhas().map(([t,L])=>`== ${t.toUpperCase()} ==\n`+L.map((
 async function codigo(t){ const pre=M.id.slice(0,3).toUpperCase()+'-'; try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return pre+[...new Uint8Array(h)].slice(0,4).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();}
   catch(e){let h=0; for(const c of t){h=(h*31+c.charCodeAt(0))>>>0;} return pre+h.toString(16).toUpperCase().padStart(8,'0');} }
 function agora(){const d=new Date(),z=n=>String(n).padStart(2,'0'); return {data:`${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()}`,hora:`${z(d.getHours())}h${z(d.getMinutes())}`};}
-function linkZap(){return 'https://wa.me/'+ZAPNUM+'?text='+encodeURIComponent('Olá! '+M.zap+(assinado?` Confirmo e assino via WhatsApp. Código ${assinado.cod}.`:''));}
+// 29/11/2026 (Tabelião): sem a palavra "confirmo" — o envio do PDF já é a assinatura; mensagem pronta com o ato e o nome
+const ATO_MSG={cv:'escritura de compra e venda',doacao:'escritura de doação',inventario:'escritura de inventário',ue:'escritura de união estável',declaratoria:'escritura declaratória',testamento:'testamento',correcao:'correção de escritura',procuracao:'procuração',ata:'ata notarial',certidao:'certidão de escritura, procuração ou ata',protesto:'protesto de título',cancelamento:'cancelamento de protesto',certprotesto:'certidão de protesto'};
+function MSGZAP(){ const n=((S.req&&S.req.nome)||'').trim(); return `Segue meu requerimento de ${ATO_MSG[M.id]||M.nome.toLowerCase()}${n?' — '+n:''}.`; }
+function linkZap(){return 'https://wa.me/'+ZAPNUM+'?text='+encodeURIComponent(MSGZAP());}
 function FINAL(){
   const ass=assinado?`<div class="assin"><div class="ok">✓ ASSINADO VIA WHATSAPP</div><div>por <b>${ESC(S.req.nome)}</b>, em ${assinado.data}, às ${assinado.hora}. Código ${assinado.cod}.</div>
-     <p class="miudo">A assinatura se completa quando você manda o PDF e a palavra <b>confirmo</b> ao WhatsApp oficial ${ZAP}.</p></div>
+     <p class="miudo">O envio deste PDF ao WhatsApp oficial ${ZAP} vale como a sua assinatura.</p></div>
      <div class="acoes"><button class="btn b3" onclick="enviar()">Enviar o PDF pelo WhatsApp</button><button class="btn b2" onclick="baixar()">Só baixar o PDF</button>
      <a class="btn b1" id="abrezap" style="text-align:center;text-decoration:none" href="${linkZap()}" target="_blank" onclick="abrirZap(event)">Abrir o WhatsApp do cartório</a><div id="msg"></div></div>
      <p class="miudo">Depois de enviar, mande também as <b>fotos dos documentos</b> na mesma conversa.</p>`:
     `<label class="lgpd"><input type="checkbox" id="lgpd"><span>Autorizo a 2ª Serventia a usar estas informações <b>somente para preparar o ato pedido</b>, com sigilo (Lei Geral de Proteção de Dados).</span></label>
-     ${(M.ciencias||[]).map(t=>`<label class="lgpd ci"><input type="checkbox"><span>${ESC(t)}</span></label>`).join('')}<label class="lgpd"><input type="checkbox" id="aceito"><span><b>Aceito assinar este requerimento via WhatsApp.</b> Confirmo que as informações são verdadeiras.</span></label>
+     ${(M.ciencias||[]).map(t=>`<label class="lgpd ci"><input type="checkbox"><span>${ESC(t)}</span></label>`).join('')}<label class="lgpd"><input type="checkbox" id="aceito"><span><b>Aceito assinar este requerimento via WhatsApp.</b> Declaro que as informações são verdadeiras.</span></label>
      <div class="acoes"><button class="btn b1" onclick="assinar()">Assinar via WhatsApp e gerar o PDF</button><button class="btn b2" onclick="previa()">Ver o PDF antes (sem assinar)</button><div id="msg"></div></div>`;
   return `<div class="bt"><div class="n">✓</div><div><div class="l">ÚLTIMO PASSO</div><h2>Confira e assine</h2></div></div>
   <div class="aviso">Confira abaixo. Se algo estiver errado, toque em <b>Voltar</b> e corrija.</div><div class="res">${ESC(textoResumo())}</div>
@@ -589,7 +592,7 @@ async function montarPDF(A){
     d.setFont('times','bold'); d.setFontSize(13); d.setTextColor(95,125,78); d.text('ASSINADO VIA WHATSAPP',W/2,y+8,{align:'center'});
     d.setFont('times','normal'); d.setFontSize(11); d.setTextColor(40,40,40); d.text(limpa(`Requerente: ${S.req.nome}`),W/2,y+14.5,{align:'center'});
     d.text(limpa(`Aceite registrado em ${A.data}, às ${A.hora} (horário do aparelho) · Código ${A.cod}`),W/2,y+20,{align:'center'});
-    d.setFont('times','italic'); d.setFontSize(9); d.text(d.splitTextToSize(limpa('A assinatura se confirma com o envio deste PDF e da mensagem "confirmo" ao WhatsApp oficial da Serventia; a conversa fica como comprovação.'),W-2*Mg-8),W/2,y+24.5,{align:'center'}); }
+    d.setFont('times','italic'); d.setFontSize(9); d.text(d.splitTextToSize(limpa('A assinatura se confirma com o envio deste PDF ao WhatsApp oficial da Serventia; a conversa fica como comprovação.'),W-2*Mg-8),W/2,y+24.5,{align:'center'}); }
   else { d.setFont('times','bold'); d.setFontSize(12); d.setTextColor(162,75,58); d.text('PREVIA - AINDA NAO ASSINADO',W/2,y+8,{align:'center'}); }
   const n=d.getNumberOfPages(); for(let i=1;i<=n;i++){ d.setPage(i); d.setFont('times','normal'); d.setFontSize(8.5); d.setTextColor(110,110,110);
     d.text(limpa('Avenida Miramar, nº 330 · Bom Jesus/PI · cartorio@2serventiabomjesuspi.com · WhatsApp '+ZAP),Mg,289); d.text(`pág. ${i}/${n}`,W-Mg,289,{align:'right'}); }
@@ -604,10 +607,10 @@ async function assinar(){ if(!document.getElementById('lgpd').checked){msg('<spa
   if(!document.getElementById('aceito').checked){ document.getElementById('aceito').closest('label').classList.add('lerro'); msg('<span class="erro">Marque “Aceito assinar via WhatsApp”.</span>'); return;}
   const t=agora(); assinado={...t,cod:await codigo(M.id+'|'+textoResumo()+'|'+t.data+' '+t.hora)}; tela(true); msg('<span class="ok">Pronto! Agora envie o PDF pelo WhatsApp.</span>'); }
 async function enviar(){ try{ const d=await montarPDF(assinado); const f=new File([d.output('blob')],nomeArq(),{type:'application/pdf'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:M.titulo,text:`Confirmo e assino via WhatsApp. Código ${assinado.cod}.`}); msg('<span class="ok">Enviado? Agora mande a palavra <b>confirmo</b> e as fotos dos documentos na conversa do cartório.</span>'); }
-    else { d.save(nomeArq()); msg('<span class="ok">O PDF foi baixado. Abra o WhatsApp do cartório, anexe o PDF e mande a palavra <b>confirmo</b>.</span>'); }
+    if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:M.titulo,text:MSGZAP()}); msg('<span class="ok">Enviado? Agora mande as <b>fotos dos documentos</b> na conversa do cartório.</span>'); }
+    else { d.save(nomeArq()); msg('<span class="ok">O PDF foi baixado. Toque em <b>Abrir o WhatsApp do cartório</b>, anexe o PDF e envie.</span>'); }
     apagar(); }catch(e){ if(e&&e.name==='AbortError') return; msg('<span class="erro">'+ESC(e.message||String(e))+'</span>'); } }
-async function baixar(){ try{ (await montarPDF(assinado)).save(nomeArq()); msg('<span class="ok">PDF baixado. Mande pelo WhatsApp do cartório com a palavra <b>confirmo</b>.</span>'); }catch(e){ msg('<span class="erro">'+ESC(e.message)+'</span>'); } }
+async function baixar(){ try{ (await montarPDF(assinado)).save(nomeArq()); msg('<span class="ok">PDF baixado. Mande pelo WhatsApp do cartório.</span>'); }catch(e){ msg('<span class="erro">'+ESC(e.message)+'</span>'); } }
 const _ato=ATO_FIXO||new URLSearchParams(location.search).get('ato'); if(_ato) abrir(_ato); else tela();
 </script>
 </body>
