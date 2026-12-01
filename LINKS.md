@@ -15,3 +15,4 @@
 | Protesto de título | validado | https://cartorio-2serventia.github.io/requerimento/protesto/ |
 | Cancelamento de protesto | validado | https://cartorio-2serventia.github.io/requerimento/cancelamento-de-protesto/ |
 | Certidão de protesto | validado | https://cartorio-2serventia.github.io/requerimento/certidao-de-protesto/ |
+| Esclarecimento de valores de protesto (certidão circunstanciada) | em validação | https://cartorio-2serventia.github.io/requerimento/esclarecimento-de-valores/ |
